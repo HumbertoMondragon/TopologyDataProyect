@@ -61,8 +61,44 @@ Ejecutar las celdas en orden. El notebook descarga y procesa los datos desde `WP
 
 ## Resultados
 
-- Las características topológicas extraídas mediante TDA mejoran el MAE del Random Forest en varios subperiodos, especialmente en transiciones de régimen (Crisis→Pandemia, Estable→Reciente).
-- Se generan predicciones mensuales hasta 2027 bajo 6 modelos distintos para comparación.
+### Comparación de 6 modelos — validación 2025-2026
+
+Entrenamiento: Jun 2008 – Dic 2024 | Prueba: Ene 2025 – Abr 2026
+
+| Modelo | Familia | TDA | MAE | RMSE | R² | Mejora vs base |
+|---|---|:---:|---:|---:|---:|---:|
+| RF Sin TDA | Bagging | ✗ | 33.22 | 39.33 | 0.3554 | — |
+| RF + TDA | Bagging | ✓ | 33.60 | 39.74 | 0.3419 | −1.13% |
+| XGBoost Sin TDA | Boosting | ✗ | 35.99 | 42.22 | 0.2572 | — |
+| **XGBoost + TDA** | Boosting | ✓ | **32.77** | 40.03 | 0.3323 | **+8.96%** |
+| SARIMA | Estadístico | ✗ | 29.42 | 36.11 | 0.4567 | — |
+| **SARIMA + TDA** | Estadístico | ✓ | **28.11** | 35.01 | 0.4893 | **+4.47%** |
+
+**Ganador: SARIMA + TDA (MAE = 28.11)**, combinando la estructura temporal lineal de SARIMA con la persistencia H₁ como variable exógena.
+
+### Impacto de TDA por subperiodo (parámetros optimizados por periodo)
+
+| Periodo | MAE Base | MAE + TDA | Mejora |
+|---|---:|---:|---:|
+| Post-Crisis (2008-12 → 2013-19) | 23.95 | 23.79 | +0.69% |
+| Pandemia (2013-19 → 2020-22) | 37.38 | 37.07 | +0.84% |
+| Post-Pandemia (2020-22 → 2023-24) | 37.76 | 36.86 | **+2.37%** |
+| Crisis→Pandemia (2008-12 → 2020-22) | 31.82 | 31.46 | +1.13% |
+| Estable→Reciente (2013-19 → 2023-24) | 41.82 | 41.41 | +0.98% |
+
+TDA aporta mayor ganancia en **transiciones de régimen** (cambios bruscos de nivel o estacionalidad).
+
+### Parámetros óptimos globales
+
+Optimizados sobre entrenamiento 2008-2024, validación 2025-2026:
+
+- `window_size = 6` meses
+- `embedding_dim = 2`
+- `time_delay τ = 1`
+
+### Proyección mayo 2026 – abril 2027
+
+Los 6 modelos entrenados con la serie completa generan predicciones para el siguiente año. La **banda de consenso** (media ± σ entre modelos) oscila entre **105.7 y 187.0** puntos del índice PPI, con una dispersión máxima de ±30.3. Los meses con banda estrecha tienen alta coincidencia entre modelos (mayor certeza); los meses con banda ancha reflejan incertidumbre real sobre el régimen de precios.
 
 ## Datos
 
